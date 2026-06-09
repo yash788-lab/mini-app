@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
 
 * {
   margin: 0;
@@ -10,7 +11,7 @@
   line-height: normal;
 }
 
-:root [data-theme='pink-dark'] {
+[data-theme='pink-dark'] {
   --primary-background-color: #07010e;
   --secondary-background-color: #0F0F22;
   --tertiary-background-color: #1f2034;
@@ -98,18 +99,83 @@ body::-webkit-scrollbar-thumb {
   border-radius: 10px;
 }
 
+body {
+  background-color: var(--primary-background-color);
+  color: var(--primary-text-color);
+}
+
 .bg-page {
   background-color: var(--primary-background-color);
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4em 1.2em;
+  padding: 6em 2em 2em 2em;
+  overflow-x: hidden;
+}
+
+.study-shell {
+  width: min(100%, 62rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tab-bar {
+  width: min(100%, 28rem);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .45rem;
+  padding: .35rem;
+  background-color: var(--secondary-background-color);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 18%, transparent);
+  border-radius: 14px;
+}
+
+.tab-button {
+  min-height: 2.5rem;
+  border-radius: 10px;
+  color: var(--secondary-text-color);
+  background-color: transparent;
+  font-weight: 700;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, transform .1s ease;
+}
+
+.tab-button:hover {
+  color: var(--primary-text-color);
+}
+
+.tab-button:active {
+  transform: scale(.98);
+}
+
+.tab-button.active {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.solo-grid {
   display: grid;
   justify-content: center;
   justify-items: stretch;
   align-items: center;
-  align-content: center;
   gap: 1.4em 1.2em;
-  padding: 6em 2em 2em 2em;
   grid-template-columns: repeat(auto-fit, minmax(20em, 28em));
-  overflow-x: hidden;
+}
+
+.rooms-shell {
+  width: min(100%, 58rem);
+  height: min(78vh, 44rem);
+  min-height: 34rem;
+  overflow: hidden;
+  color: var(--primary-text-color);
+  background-color: var(--secondary-background-color);
+  border: 1px solid color-mix(in srgb, var(--primary-color) 22%, transparent);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
 }
 
 .header {
@@ -153,5 +219,17 @@ body::-webkit-scrollbar-thumb {
 @media screen and (max-width: 360px) {
   .logo .logo-text {
     display: none;
+  }
+}
+
+@media screen and (max-width: 720px) {
+  .bg-page {
+    padding-inline: 1rem;
+  }
+
+  .rooms-shell {
+    height: calc(100vh - 9.5rem);
+    min-height: 31rem;
+    border-radius: 12px;
   }
 }
