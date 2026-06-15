@@ -2,7 +2,6 @@ import { Copy, LogOut, Wifi, WifiOff } from 'lucide-react';
 import { useRoom } from '../../hooks/useRoom';
 import { showAlert } from '../../lib/telegram';
 import PomodoroTimer from '../PomodoroTimer/PomodoroTimer';
-import Timer from '../Timer/Timer';
 import { MemberList } from './MemberList';
 
 export function RoomView({ roomId, user, onLeave }) {
@@ -67,9 +66,8 @@ export function RoomView({ roomId, user, onLeave }) {
         </div>
 
         <main className="flex-1 overflow-y-auto p-4">
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="mx-auto max-w-xl">
             <PomodoroTimer />
-            <Timer />
           </div>
         </main>
       </div>

@@ -6,7 +6,7 @@
     justify-content: center;
     align-items: center;
     width: 100%;
-    height: 34.69em;
+    min-height: 34.69em;
     padding: .8em;
     animation: fade-in 1s ease-in-out;
 }
@@ -23,7 +23,125 @@
     align-items: center;
     background-color: var(--tertiary-background-color);
     position: relative;
-    overflow: hidden;
+    overflow: hidden auto;
+    gap: 1em;
+}
+
+.topBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 1em;
+}
+
+.settingsButton {
+    background-color: var(--secondary-background-color);
+    border-radius: 10px;
+    color: var(--secondary-text-color);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.settingsButton:hover {
+    color: var(--primary-text-color);
+    background-color: var(--primary-color);
+}
+
+.settingsPanel {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .7em;
+    background-color: var(--secondary-background-color);
+    border-radius: 14px;
+    padding: .85em;
+}
+
+.settingsPanel button {
+    grid-column: 1 / -1;
+}
+
+.timerField {
+    display: flex;
+    flex-direction: column;
+    gap: .35em;
+    color: var(--secondary-text-color);
+    font-size: .75rem;
+    font-weight: 700;
+    text-align: left;
+}
+
+.timerField div {
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    background-color: var(--tertiary-background-color);
+    border-radius: 10px;
+    padding: .35em .5em;
+}
+
+.timerField input {
+    width: 100%;
+    color: var(--primary-text-color);
+    background: transparent;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+}
+
+.timerField small {
+    color: var(--secondary-text-color);
+    font-size: .7rem;
+}
+
+.visualPanel {
+    display: grid;
+    grid-template-columns: 38px minmax(12em, 16em) 38px;
+    align-items: center;
+    justify-content: center;
+    gap: .8em;
+    width: 100%;
+}
+
+.gifButton,
+.moodButton {
+    background-color: transparent;
+    cursor: pointer;
+}
+
+.moodButton {
+    color: var(--secondary-text-color);
+    background-color: var(--secondary-background-color);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.moodButton:hover {
+    color: var(--primary-text-color);
+}
+
+.timerGif {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+}
+
+.moodLabel {
+    color: var(--secondary-text-color);
+    font-size: .75rem;
+    font-weight: 700;
+    margin-top: -.7em;
 }
 
 .timerCircleContainer {
@@ -32,9 +150,10 @@
     justify-content: center;
     background-color: var(--secondary-background-color);
     border-radius: 50%;
-    width: 240px;
-    height: 240px;
+    width: 220px;
+    height: 220px;
     position: relative;
+    flex-shrink: 0;
 }
 
 .timerTextContainer {
@@ -45,16 +164,16 @@
 }
 
 .progressCircle {
-  stroke: var(--secondary-background-color);
-  fill: none;
-  stroke-width: 5;
-  cx: 60;
-  cy: 60;
+    stroke: var(--secondary-background-color);
+    fill: none;
+    stroke-width: 5;
+    cx: 60;
+    cy: 60;
 }
 
 .progressBar {
     stroke: var(--primary-color);
-    transition: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+    transition: stroke-dashoffset .35s linear;
     fill: none;
     stroke-width: 5;
     stroke-linecap: round;
@@ -68,50 +187,24 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    margin-block: 1.5em 1em;
+    margin-block: .2em;
 }
 
+.contentStep,
 .step {
     display: flex;
     align-items: center;
     justify-content: center;
     background-color: var(--secondary-background-color);
     border-radius: 10px;
-    padding: .6em;
     color: var(--secondary-text-color);
-}
-  
-.step.active {
-    background-color: var(--primary-color);
-    color: var(--primary-text-color);
-}
-
-.step.active .icon {
-    stroke: white;
-}
-
-.break {
-    background-color: var(--secondary-background-color);
-    border-radius: 10px;
-    padding: .2em .5em;
-    width: 100%;
-    color: var(--secondary-text-color);
-}
-
-.break.active {
-    background-color: var(--primary-color);
 }
 
 .contentStep {
-    background-color: var(--secondary-background-color);
-    border-radius: 10px;
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: .8em 1.5em;
 }
-  
+
 .contentStep.active {
     outline: 3px solid var(--primary-color);
     outline-offset: -3px;
@@ -126,29 +219,95 @@
     height: 32px;
     stroke: var(--icon-pomodoro-color);
 }
-  
+
+.sequenceRail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(2em, 1fr));
+    gap: .35em;
+    width: 100%;
+    max-height: 6.5em;
+    overflow-y: auto;
+    padding: .1em;
+}
+
+.step {
+    min-height: 2.15em;
+    padding: .45em;
+}
+
+.step.active {
+    background-color: var(--primary-color);
+    color: var(--primary-text-color);
+}
+
+.step.active .icon,
+.step.done .icon {
+    stroke: white;
+}
+
+.step.done {
+    background-color: color-mix(in srgb, var(--primary-color) 55%, var(--secondary-background-color));
+    color: var(--primary-text-color);
+}
+
 .contentBtns {
     display: flex;
     width: 100%;
     gap: 10px;
     min-width: 240px;
-    margin-top: 20px;
+    margin-top: .2em;
+}
+
+.sessionMeta,
+.completeBanner {
+    color: var(--secondary-text-color);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.completeBanner {
+    display: flex;
+    align-items: center;
+    gap: .5em;
+    color: var(--primary-text-color);
+    background-color: var(--secondary-background-color);
+    border-radius: 12px;
+    padding: .7em 1em;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
 }
 
 @media screen and (max-width: 430px) {
-    .contentSteps:has(.step) {
+    .timerContainer {
+        padding: 14px;
+    }
+
+    .settingsPanel {
+        grid-template-columns: 1fr;
+    }
+
+    .visualPanel {
+        grid-template-columns: 34px minmax(10em, 13em) 34px;
+    }
+
+    .timerCircleContainer {
+        width: 190px;
+        height: 190px;
+    }
+
+    .contentSteps {
         gap: .2em;
     }
+
     .step {
-        padding: .5em;
+        padding: .45em;
     }
 
     .step .icon {
         width: 20px;
         height: 20px;
-    }
-
-    .break {
-        padding: .2em .4em;
     }
 }

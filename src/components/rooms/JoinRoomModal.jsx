@@ -10,8 +10,8 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
-import { X } from 'lucide-react';
 import { getRoomByCode } from '../../lib/roomsApi';
+import BottomSheet from '../UI/BottomSheet';
 
 export function JoinRoomModal({ onJoin, onClose }) {
   const [code,    setCode]    = useState('');
@@ -19,7 +19,6 @@ export function JoinRoomModal({ onJoin, onClose }) {
   const [error,   setError]   = useState(null);
   const inputRef = useRef(null);
 
-  // Auto-focus the input when the modal opens
   useEffect(() => { inputRef.current?.focus(); }, []);
 
   async function handleJoin() {
@@ -34,6 +33,9 @@ export function JoinRoomModal({ onJoin, onClose }) {
 
     try {
       const room = await getRoomByCode(cleaned);
+      if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.notificationOccurred('success');
+      }
       onJoin(room);
     } catch {
       setError('Room not found. Double-check the code.');
@@ -42,81 +44,54 @@ export function JoinRoomModal({ onJoin, onClose }) {
     }
   }
 
-  function handleKeyDown(e) {
-    if (e.key === 'Enter') handleJoin();
-  }
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="w-full max-w-xs rounded-2xl bg-neutral-900 border border-white/10 p-5 flex flex-col gap-4 shadow-2xl">
-
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold">Join with code</h2>
-          <button
-            onClick={onClose}
-            className="opacity-40 hover:opacity-80 transition-opacity p-1 -m-1"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <p className="text-xs opacity-50">
-          Ask your friend for their room's 6-character code.
+    <BottomSheet isOpen={true} onClose={onClose} title="Join Room">
+      <div className="flex flex-col gap-6 pt-2">
+        <p className="text-[var(--text-sm)] text-[var(--text-secondary)]">
+          Enter the 6-character code provided by your friend to jump into their session.
         </p>
 
-        {/* Code input — large monospace for legibility */}
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="text"
-          autoCapitalize="characters"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={6}
-          placeholder="ABC123"
-          value={code}
-          onChange={(e) => {
-            setError(null);
-            setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
-          }}
-          onKeyDown={handleKeyDown}
-          className="w-full bg-white/5 border border-white/10 rounded-2xl px-4 py-3.5
-            text-center text-2xl font-mono font-bold tracking-[0.35em] uppercase
-            outline-none focus:border-white/30 transition-colors placeholder:opacity-20
-            placeholder:tracking-normal placeholder:text-lg"
-        />
+        <div className="flex flex-col gap-4">
+          <input
+            ref={inputRef}
+            type="text"
+            maxLength={6}
+            placeholder="ABC123"
+            value={code}
+            onChange={(e) => {
+              setError(null);
+              setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+            }}
+            className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-2xl px-4 py-5
+              text-center text-3xl font-mono font-bold tracking-[0.25em] uppercase
+              text-[var(--accent)] outline-none focus:border-[var(--accent)] transition-colors 
+              placeholder:opacity-20 placeholder:tracking-normal placeholder:text-lg"
+          />
 
-        {/* Character pip indicators */}
-        <div className="flex justify-center gap-1.5 -mt-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <span
-              key={i}
-              className={`w-1.5 h-1.5 rounded-full transition-colors ${
-                i < code.length ? 'bg-green-400' : 'bg-white/15'
-              }`}
-            />
-          ))}
+          <div className="flex justify-center gap-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                  i < code.length ? 'bg-[var(--accent)] scale-110' : 'bg-[var(--border-strong)]'
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {error && (
-          <p className="text-xs text-red-400 text-center -mt-1">{error}</p>
+          <p className="text-xs text-red-400 text-center animate-in fade-in slide-in-from-top-1">{error}</p>
         )}
 
         <button
           onClick={handleJoin}
           disabled={loading || code.length !== 6}
-          className="w-full py-3 rounded-xl bg-green-500/20 border border-green-500/25 text-green-300
-            font-semibold text-sm hover:bg-green-500/30 transition-colors
-            disabled:opacity-40 disabled:pointer-events-none"
+          className="btn-primary w-full py-4 mt-2"
         >
-          {loading ? 'Looking up...' : 'Join room'}
+          {loading ? 'Finding Room...' : 'Join Session'}
         </button>
       </div>
-    </div>
+    </BottomSheet>
   );
 }

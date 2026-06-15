@@ -1,18 +1,3 @@
-/**
- * src/components/rooms/RoomLobby.jsx
- * ------------------------------------
- * The lobby screen: a grid of room cards that polls every 10 seconds.
- * Entry point into any room (public or private via join code).
- *
- * Codex integration note:
- *   onEnterRoom(room) fires when the user taps a card or joins by code.
- *   RoomsPage catches this and swaps to <RoomView>.
- *
- * Props:
- *   user         — Telegram user object from useTelegram()
- *   onEnterRoom  — (room: Room) => void
- */
-
 import { useState } from 'react';
 import { Plus, Hash, RefreshCw, WifiOff } from 'lucide-react';
 import { useRooms } from '../../hooks/useRooms';
@@ -36,84 +21,75 @@ export function RoomLobby({ user, onEnterRoom }) {
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col gap-6">
+      {/* Actions Row */}
+      <div className="flex gap-2 shrink-0">
+        <button
+          onClick={() => setShowCreate(true)}
+          className="btn-primary flex-1 py-3.5 gap-2"
+        >
+          <Plus size={18} strokeWidth={2} />
+          <span>New Room</span>
+        </button>
+        
+        <button
+          onClick={() => setShowJoin(true)}
+          className="btn-secondary px-6 shrink-0"
+        >
+          <Hash size={18} />
+        </button>
+      </div>
 
-      {/* ── Topbar ─────────────────────────────────────────────────────── */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-white/8 flex-shrink-0">
-        <div>
-          <h1 className="font-bold text-base tracking-tight">Study Rooms</h1>
-          <p className="text-[11px] opacity-35 mt-0.5">Pick a room - focus together</p>
-        </div>
+      {/* Grid Header */}
+      <div className="flex flex-col gap-1">
+        <span className="text-[var(--text-md)] font-bold text-[var(--text-secondary)] uppercase tracking-caps">Active Sessions</span>
+        <span className="text-[11px] text-[var(--text-muted)] uppercase tracking-widest font-medium">Focus with others around the world</span>
+      </div>
 
-        <div className="flex items-center gap-2">
-          {/* Join by code */}
-          <button
-            onClick={() => setShowJoin(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-medium
-              hover:bg-white/10 active:scale-95 transition-all"
-          >
-            <Hash size={11} strokeWidth={2.5} />
-            Code
-          </button>
+      {/* Room grid */}
+      <div className="flex-1">
+        {loading && rooms.length === 0 && (
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="aspect-square rounded-2xl skeleton" />
+            ))}
+          </div>
+        )}
 
-          {/* Create room */}
-          <button
-            onClick={() => setShowCreate(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-green-500/15 border border-green-500/25 text-green-300 text-xs font-medium
-              hover:bg-green-500/25 active:scale-95 transition-all"
-          >
-            <Plus size={11} strokeWidth={2.5} />
-            New
-          </button>
-        </div>
-      </header>
-
-      {/* ── Room grid ──────────────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-4 py-4">
-
-        {/* Skeleton while first load */}
-        {loading && rooms.length === 0 && <LobbySkeletons />}
-
-        {/* Error state */}
         {error && !loading && (
-          <div className="flex flex-col items-center justify-center gap-3 py-16 opacity-60">
-            <WifiOff size={22} />
-            <p className="text-sm">Couldn't load rooms</p>
-            <button
-              onClick={refetch}
-              className="flex items-center gap-1 text-xs underline opacity-70 hover:opacity-100"
-            >
-              <RefreshCw size={11} />
-              Retry
+          <div className="flex flex-col items-center justify-center gap-4 py-16 opacity-60">
+            <WifiOff size={32} strokeWidth={1.2} />
+            <div className="text-center">
+              <p className="text-[var(--text-base)]">Couldn't reach the lobby</p>
+              <button 
+                onClick={refetch}
+                className="text-[var(--accent)] text-xs mt-2 underline"
+              >
+                Retry connection
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!error && !loading && rooms.length === 0 && (
+          <div className="flex flex-col items-center justify-center gap-4 py-20 bg-[var(--bg-surface)] border border-[var(--border)] rounded-[24px]">
+            <p className="text-[var(--text-sm)] text-[var(--text-secondary)]">The lobby is quiet right now</p>
+            <button onClick={() => setShowCreate(true)} className="text-[var(--accent)] text-xs font-bold uppercase tracking-widest">
+              Start first session
             </button>
           </div>
         )}
 
-        {/* Empty state */}
-        {!error && !loading && rooms.length === 0 && (
-          <div className="flex flex-col items-center justify-center gap-2 py-16 opacity-40">
-            <p className="text-sm">No rooms open right now</p>
-            <p className="text-xs opacity-70">Create one to get the vibe going</p>
-          </div>
-        )}
-
-        {/* The grid — 2 columns on mobile, same as Roblox lobby */}
         {rooms.length > 0 && (
-          <>
-            <div className="grid grid-cols-2 gap-3">
-              {rooms.map((room) => (
-                <RoomCard key={room.id} room={room} onJoin={onEnterRoom} />
-              ))}
-            </div>
-
-            <p className="text-[10px] opacity-20 text-center mt-5 font-mono">
-              auto-refreshes every 10s
-            </p>
-          </>
+          <div className="grid grid-cols-2 gap-3 pb-8">
+            {rooms.map((room) => (
+              <RoomCard key={room.id} room={room} onJoin={onEnterRoom} />
+            ))}
+          </div>
         )}
       </div>
 
-      {/* ── Modals ─────────────────────────────────────────────────────── */}
+      {/* Modals */}
       {showCreate && (
         <CreateRoomModal
           user={user}
@@ -127,22 +103,6 @@ export function RoomLobby({ user, onEnterRoom }) {
           onClose={() => setShowJoin(false)}
         />
       )}
-    </div>
-  );
-}
-
-// ── Loading skeleton ──────────────────────────────────────────────────────────
-
-function LobbySkeletons() {
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div
-          key={i}
-          className="h-28 rounded-2xl bg-white/5 border border-white/5 animate-pulse"
-          style={{ animationDelay: `${i * 80}ms` }}
-        />
-      ))}
     </div>
   );
 }

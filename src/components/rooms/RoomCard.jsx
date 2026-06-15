@@ -9,15 +9,7 @@
  *   onJoin — (room) => void
  */
 
-import { Users } from 'lucide-react';
-
-/** Badge colour shifts from green → yellow → red as the room fills up */
-function occupancyColour(online, max) {
-  const ratio = max > 0 ? online / max : 0;
-  if (ratio >= 1)   return 'text-red-400';
-  if (ratio >= 0.75) return 'text-yellow-400';
-  return 'text-green-400';
-}
+import { Users, Lock } from 'lucide-react';
 
 export function RoomCard({ room, onJoin }) {
   const {
@@ -31,69 +23,48 @@ export function RoomCard({ room, onJoin }) {
   const isFull = online_count >= max_members;
 
   return (
-    <article
-      role="button"
-      tabIndex={isFull ? -1 : 0}
-      aria-label={`${name} – ${online_count} of ${max_members} online`}
+    <button
       onClick={() => !isFull && onJoin(room)}
-      onKeyDown={(e) => e.key === 'Enter' && !isFull && onJoin(room)}
-      className={[
-        'group relative flex flex-col gap-2.5 p-4 rounded-2xl border',
-        'transition-all duration-200 select-none',
-        'bg-white/5 border-white/10',
-        isFull
-          ? 'opacity-50 cursor-not-allowed'
-          : 'cursor-pointer hover:bg-white/10 hover:border-white/20 hover:-translate-y-0.5 active:translate-y-0',
-      ].join(' ')}
+      className={`relative flex flex-col text-left gap-3 p-4 rounded-lg border transition-all duration-300 w-full active:scale-[0.97] ${
+        isFull ? 'opacity-50 grayscale cursor-not-allowed' : 'cursor-pointer hover:border-[var(--border-strong)]'
+      } bg-[var(--bg-surface)] border-[var(--border)]`}
+      style={{ borderRadius: '16px' }}
     >
-      {/* Visibility pip */}
-      <span
-        className={`absolute top-3 right-3 w-1.5 h-1.5 rounded-full ${
-          is_public ? 'bg-green-400' : 'bg-purple-400'
-        }`}
-        title={is_public ? 'Public' : 'Private'}
-      />
-
-      {/* Room name */}
-      <h3 className="font-semibold text-sm leading-snug pr-4 line-clamp-1">
-        {name}
-      </h3>
-
-      {/* Description */}
-      {description ? (
-        <p className="text-xs opacity-50 leading-snug line-clamp-2 flex-1">
-          {description}
-        </p>
-      ) : (
-        <div className="flex-1" />
-      )}
-
-      {/* Footer: visibility label + occupancy */}
-      <div className="flex items-center justify-between mt-auto">
-        <span className="text-[10px] uppercase tracking-wider opacity-30 font-medium">
-          {is_public ? 'Public' : 'Private'}
-        </span>
-
-        <span
-          className={`flex items-center gap-1 text-xs font-mono font-bold ${occupancyColour(online_count, max_members)}`}
-        >
-          <Users size={11} />
+      <div className="flex items-center justify-between w-full">
+        {!is_public && <Lock size={14} className="text-[var(--text-muted)]" />}
+        <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-tight ${
+          isFull ? 'bg-red-500/10 text-red-400/80' : 'bg-[var(--accent-muted)] text-[var(--accent)]'
+        }`}>
           {online_count}/{max_members}
-        </span>
+        </div>
       </div>
 
-      {/* "Join →" appears on hover when not full */}
-      {!isFull && (
-        <span className="absolute inset-x-0 bottom-0 text-center text-[10px] text-green-400 font-medium pb-1.5 opacity-0 group-hover:opacity-60 transition-opacity">
-          join
-        </span>
-      )}
+      <div className="flex flex-col gap-1 min-w-0">
+        <h3 className="text-[var(--text-md)] font-medium text-[var(--text-primary)] truncate leading-none">
+          {name}
+        </h3>
+        {description && (
+          <p className="text-[var(--text-xs)] text-[var(--text-muted)] truncate">
+            {description}
+          </p>
+        )}
+      </div>
 
-      {isFull && (
-        <span className="absolute inset-x-0 bottom-0 text-center text-[10px] text-red-400 font-medium pb-1.5">
-          Full
+      <div className="mt-2 flex items-center gap-1.5">
+        <div className="flex -space-x-2">
+          {Array.from({ length: Math.min(online_count, 3) }).map((_, i) => (
+            <div key={i} className="w-5 h-5 rounded-full bg-[var(--bg-elevated)] border border-[var(--bg-surface)]" />
+          ))}
+          {online_count > 3 && (
+            <div className="w-5 h-5 rounded-full bg-[var(--bg-elevated)] border border-[var(--bg-surface)] flex items-center justify-center text-[8px] text-[var(--text-muted)]">
+              +{online_count - 3}
+            </div>
+          )}
+        </div>
+        <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-widest font-bold">
+          {online_count === 0 ? 'Quiet' : 'Live'}
         </span>
-      )}
-    </article>
+      </div>
+    </button>
   );
 }
